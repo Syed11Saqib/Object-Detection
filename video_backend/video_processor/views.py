@@ -1,3 +1,4 @@
+import asyncio
 from django.shortcuts import render
 from django.http import JsonResponse
 from django.core.files.storage import FileSystemStorage
@@ -49,7 +50,7 @@ def process_video(request):
                 f.write(chunk)
 
         # Convert video to audio using ffmpeg
-        command = f"ffmpeg -i {temp_path} -q:a 0 -map a {audio_file}"
+        command = f"ffmpeg -y -i {temp_path} -q:a 0 -map a {audio_file}"
         subprocess.call(command, shell=True)
 
         recognizer = sr.Recognizer()
@@ -94,7 +95,7 @@ def process_video(request):
 
             # Translate Hindi text to English
             translator = Translator()
-            translation = translator.translate(text_hindi, src='hi', dest='en')
+            translation = asyncio.run(translator.translate(text_hindi, src='hi', dest='en'))
             text_english = translation.text
 
             # Render the result page with both Hindi and English subtitles
